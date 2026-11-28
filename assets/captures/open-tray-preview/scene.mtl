@@ -1,0 +1,8 @@
+#
+#  Wavefront MTL
+#
+#
+
+newmtl g0
+map_Kd scene.png
+#

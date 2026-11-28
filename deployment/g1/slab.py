@@ -155,3 +155,51 @@ def estimate(depth_mm, intr, robot_xyyaw=None, box_world_xyyaw=None, rpy=(0.0, 0
     return SlabEstimate(z_off, n_rim, hmap, seen_frac, slab, fill, proud, zm, zx, rect, pts_box,
                         {"n_inside": int(inside.sum()), "n_interior": int(interior.sum()),
                          "n_slab_cells": n_slab, "n_seen_cells": n_seen})
+
+
+def to_policy_3d(est: SlabEstimate | None) -> dict | None:
+    """Convert a live `SlabEstimate` (box frame: origin near-left outer top corner, z=0 at rim)
+    into the tray-centered 3D policy input dict:
+      - `along_m`, `across_m`, `yaw_rad` (+along=robot's left, +across=away, +yaw=CCW from above)
+      - `corner_heights_m`: `(z_near_L, z_near_R, z_far_L, z_far_R)` (95th-percentile height above
+        rim in each quadrant of `est.hmap`; `0.0` = flush seated, `+0.116` = perched on rails).
+    """
+    if est is None or est.rect is None:
+        return None
+    rcx, rcy, yaw, L, W = est.rect
+    along_m = (BOX_L / 2.0) - float(rcx)
+    across_m = float(rcy) - (BOX_W / 2.0)
+    yaw_rad = float(yaw)
+
+    hmap = est.hmap
+    ny, nx = hmap.shape
+    my, mx = max(ny // 2, 1), max(nx // 2, 1)
+
+    def _q95(patch: np.ndarray) -> float:
+        valid = patch[np.isfinite(patch)]
+        return float(np.percentile(valid, 95)) if valid.size >= 5 else 0.0
+
+    corners_m = (
+        _q95(hmap[:my, :mx]),   # near_L
+        _q95(hmap[:my, mx:]),   # near_R
+        _q95(hmap[my:, :mx]),   # far_L
+        _q95(hmap[my:, mx:]),   # far_R
+    )
+    return {
+        "along_m": along_m,
+        "across_m": across_m,
+        "yaw_rad": yaw_rad,
+        "along_cm": round(along_m * 100.0, 2),
+        "across_cm": round(across_m * 100.0, 2),
+        "yaw_deg": round(math.degrees(yaw_rad), 2),
+        "corner_heights_m": corners_m,
+        "corner_heights_cm": {
+            "near_L": round(corners_m[0] * 100.0, 2),
+            "near_R": round(corners_m[1] * 100.0, 2),
+            "far_L": round(corners_m[2] * 100.0, 2),
+            "far_R": round(corners_m[3] * 100.0, 2),
+        },
+        "rect_size_m": (float(L), float(W)),
+        "fill_frac": float(est.fill_frac),
+        "proud_frac": float(est.proud_frac),
+    }
