@@ -1,0 +1,127 @@
+{
+  "units": "metres",
+  "outer_length": 1.31,
+  "outer_width": 0.6175,
+  "outer_depth": 0.128,
+  "inner_length": 1.21,
+  "inner_width": 0.5175,
+  "cavity_depth": 0.116,
+  "rim_width": 0.05,
+  "backing_thickness": 0.012,
+  "measured_rim_height": 0.798,
+  "height_note": "Measured starting rim height is 79.8 cm; panel position and tilt remain adjustable.",
+  "geometry_method": "Measured rigid tray; photo-derived surface textures.",
+  "insulation_note": "The team confirmed that the slab length, width and thickness match the cavity dimensions. Surface ripples are illustrative.",
+  "slab_mass_samples_kg": [
+    1.44,
+    1.515
+  ],
+  "slab_bending_samples": [
+    {
+      "overhang_m": 0.3,
+      "tip_drop_m": 0.035
+    },
+    {
+      "overhang_m": 0.4,
+      "tip_drop_m": 0.07
+    },
+    {
+      "overhang_m": 0.5,
+      "tip_drop_m": 0.15
+    }
+  ],
+  "slab_bottle_test": {
+    "water_mass_kg": 0.5,
+    "samples": [
+      {
+        "location": "near the edge",
+        "reported_depth_below_rim_m": 0.02
+      },
+      {
+        "location": "center",
+        "reported_indentation_m": 0.02
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "backing",
+      "material": "osb",
+      "center": [
+        0,
+        0,
+        -0.058
+      ],
+      "size": [
+        1.31,
+        0.6175,
+        0.012
+      ]
+    },
+    {
+      "name": "long_rail_-1",
+      "material": "timber",
+      "center": [
+        0,
+        -0.28375,
+        0.006
+      ],
+      "size": [
+        1.31,
+        0.05,
+        0.116
+      ]
+    },
+    {
+      "name": "end_rail_-1",
+      "material": "timber",
+      "center": [
+        -0.63,
+        0,
+        0.006
+      ],
+      "size": [
+        0.05,
+        0.5175,
+        0.116
+      ]
+    },
+    {
+      "name": "long_rail_1",
+      "material": "timber",
+      "center": [
+        0,
+        0.28375,
+        0.006
+      ],
+      "size": [
+        1.31,
+        0.05,
+        0.116
+      ]
+    },
+    {
+      "name": "end_rail_1",
+      "material": "timber",
+      "center": [
+        0.63,
+        0,
+        0.006
+      ],
+      "size": [
+        0.05,
+        0.5175,
+        0.116
+      ]
+    }
+  ],
+  "slab_timber_tilt_test": {
+    "slip_angle_deg": 54.0,
+    "static_friction_mu": 1.376,
+    "notes": "Slab placed on top of tray timber side rail and tilted until it glided down at 54 deg."
+  },
+  "texture_sources": [
+    "IMG_3457.jpg",
+    "IMG_3462.jpg"
+  ]
+}

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation player</title>
+<style>
+  :root { --bg: #14171c; --panel: #1d2128; --line: #2c323c; --text: #d9dee6; --muted: #8a93a1; --accent: #6aa8ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+               font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+  #app { display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr 170px; height: 100%; }
+  header { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+           background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 14px; margin: 0 8px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button, select { background: #262b34; color: var(--text); border: 1px solid var(--line); border-radius: 4px;
+                   padding: 4px 10px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  #slider { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  #clock { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 120px; text-align: right; }
+  #view { position: relative; min-height: 0; }
+  #view canvas { display: block; width: 100%; height: 100%; }
+  #labels { position: absolute; inset: 0; pointer-events: none; }
+  .label { position: absolute; transform: translate(-50%, -100%); background: rgba(20, 23, 28, .75);
+           padding: 2px 6px; border-radius: 3px; font-size: 12px; white-space: nowrap; }
+  aside { grid-row: 2 / 4; grid-column: 2; background: var(--panel); border-left: 1px solid var(--line);
+          display: flex; flex-direction: column; min-height: 0; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+             margin: 10px 12px 4px; }
+  #scenes { padding: 0 8px; }
+  .scene { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 4px; }
+  .scene.focus { background: #262b34; }
+  .scene span { flex: 1; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #events { flex: 1; overflow: auto; padding: 0 8px 8px; font-size: 12px; }
+  .event { padding: 2px 4px; border-radius: 3px; cursor: pointer; color: var(--muted); }
+  .event.past { color: var(--text); }
+  .event:hover { background: #262b34; }
+  .event b { color: var(--accent); font-weight: normal; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  #plot { grid-column: 1; background: var(--panel); border-top: 1px solid var(--line); position: relative; min-height: 0; }
+  #plot canvas { width: 100%; height: 100%; display: block; }
+  #legend { position: absolute; top: 4px; left: 8px; font-size: 11px; color: var(--muted); }
+  #status { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--muted); }
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr 140px 200px; }
+    header { grid-column: 1; flex-wrap: wrap; }
+    aside { grid-row: 4; grid-column: 1; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="title">Loading…</h1>
+    <button id="play">Play</button>
+    <select id="speed" title="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+    </select>
+    <input id="slider" type="range" min="0" max="1" step="0.001" value="0">
+    <span id="clock">0.00 s</span>
+    <button id="home" title="Fit all scenes">Fit</button>
+  </header>
+  <div id="view"><div id="labels"></div><div id="status">Loading…</div></div>
+  <aside>
+    <h2>Scenes</h2>
+    <div id="scenes"></div>
+    <h2>Events</h2>
+    <div id="events"></div>
+  </aside>
+  <div id="plot"><canvas id="chart"></canvas><div id="legend"></div></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const $ = id => document.getElementById(id);
+const fetchJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
+const fetchBin = (url, Kind) => fetch(url).then(r => r.arrayBuffer()).then(b => new Kind(b));
+
+const info = await fetchJSON("scene.json");
+$("title").textContent = info.title;
+document.title = info.title;
+const [vertices, faces, skinIds, skinWeights, skinLocal, skinFaces] = await Promise.all([
+  fetchBin("mesh_vertices.bin", Float32Array), fetchBin("mesh_faces.bin", Uint32Array),
+  fetchBin("skin_ids.bin", Uint32Array).catch(() => new Uint32Array(0)),
+  fetchBin("skin_weights.bin", Float32Array).catch(() => new Float32Array(0)),
+  fetchBin("skin_local.bin", Float32Array).catch(() => new Float32Array(0)),
+  fetchBin("skin_faces.bin", Uint32Array).catch(() => new Uint32Array(0))]);
+
+// ---- three.js
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+view.prepend(renderer.domElement);
+const world = new THREE.Scene();
+world.background = new THREE.Color(0x14171c);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 100);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+world.add(new THREE.HemisphereLight(0xdde6f0, 0x2a2f38, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(-2, -3, 5);
+world.add(sun);
+
+const meshCache = new Map();
+function meshGeometry(index) {
+  if (meshCache.has(index)) return meshCache.get(index);
+  const m = info.meshes[index];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(vertices.slice(3 * m.vertex_start, 3 * (m.vertex_start + m.vertex_count)), 3));
+  g.setIndex(new THREE.BufferAttribute(faces.slice(3 * m.face_start, 3 * (m.face_start + m.face_count)), 1));
+  g.computeVertexNormals();
+  meshCache.set(index, g);
+  return g;
+}
+
+function geomObject(geom) {
+  const [a, b, c] = geom.size;
+  let shape;
+  switch (geom.type) {
+    case "box": shape = new THREE.BoxGeometry(2 * a, 2 * b, 2 * c); break;
+    case "sphere": shape = new THREE.SphereGeometry(a, 24, 16); break;
+    case "ellipsoid": shape = new THREE.SphereGeometry(1, 24, 16).scale(a, b, c); break;
+    case "capsule": shape = new THREE.CapsuleGeometry(a, 2 * b, 8, 16).rotateX(Math.PI / 2); break;
+    case "cylinder": shape = new THREE.CylinderGeometry(a, a, 2 * b, 24).rotateX(Math.PI / 2); break;
+    case "plane": shape = new THREE.PlaneGeometry(2 * (a || 3), 2 * (b || 3)); break;
+    case "mesh": shape = meshGeometry(geom.mesh); break;
+    default: return null;
+  }
+  const [r, g, bl, alpha] = geom.rgba;
+  const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(r, g, bl), roughness: 0.8, metalness: 0.05,
+    transparent: alpha < 1, opacity: alpha, side: geom.type === "plane" ? THREE.DoubleSide : THREE.FrontSide });
+  const object = new THREE.Mesh(shape, material);
+  object.userData.plane = geom.type === "plane";
+  object.position.fromArray(geom.pos);
+  object.quaternion.set(geom.quat[1], geom.quat[2], geom.quat[3], geom.quat[0]);
+  return object;
+}
+
+const setPose = (object, p, k = 0) => {
+  object.position.set(p[k], p[k + 1], p[k + 2]);
+  object.quaternion.set(p[k + 4], p[k + 5], p[k + 6], p[k + 3]);
+};
+
+// ---- scenes
+const scenes = await Promise.all(info.scenes.map(async (s, index) => {
+  const [frames, times] = await Promise.all([fetchBin(s.frames_file, Float32Array), fetchBin(s.times_file, Float32Array)]);
+  const root = new THREE.Group();
+  root.position.fromArray(s.offset);
+  world.add(root);
+  const bodies = new Map();
+  const body = id => {
+    if (!bodies.has(id)) { const group = new THREE.Group(); root.add(group); bodies.set(id, group); }
+    return bodies.get(id);
+  };
+  for (const geom of s.geoms) { const object = geomObject(geom); if (object) body(geom.body).add(object); }
+  for (const [id, pose] of Object.entries(s.fixed)) setPose(body(Number(id)), pose);
+  const moving = s.moving.map(id => body(id));
+  // skins: vertices blended from their bones' poses every frame, as mjv_updateSkin does
+  const skins = (s.skins || []).map(skin => {
+    const g = new THREE.BufferGeometry();
+    const position = new THREE.BufferAttribute(new Float32Array(3 * skin.vertices), 3);
+    position.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("position", position);
+    g.setIndex(new THREE.BufferAttribute(skinFaces.slice(3 * skin.face_start, 3 * (skin.face_start + skin.face_count)), 1));
+    const [r, gr, b, a] = skin.rgba;
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(r, gr, b), roughness: 0.9,
+      transparent: a < 1, opacity: a, side: THREE.DoubleSide }));
+    mesh.frustumCulled = false;
+    root.add(mesh);
+    return { ...skin, mesh, position, bones: skin.bones.map(bone => ({ ...bone, object: body(bone.body) })) };
+  });
+  const arrows = new THREE.Group();
+  root.add(arrows);
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = s.name;
+  $("labels").append(label);
+  return { ...s, index, root, frames, times, moving, skins, arrows, label, end: times.length ? times[times.length - 1] : 0 };
+}));
+const duration = Math.max(0, ...scenes.map(s => s.end));
+$("slider").max = duration;
+
+// ---- poses at time t: interpolate between the two recorded frames around it
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+function frameAt(times, t) {
+  let lo = 0, hi = times.length - 1;
+  if (hi < 0 || t <= times[0]) return [0, 0];
+  if (t >= times[hi]) return [hi, 0];
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (times[mid] <= t) lo = mid; else hi = mid; }
+  const span = times[hi] - times[lo];
+  // a jump in time (new episode) is not interpolated across
+  return [lo, span > 0 && span < 0.2 ? (t - times[lo]) / span : 0];
+}
+function pose(s, t) {
+  if (!s.times.length) return;
+  const [i, w] = frameAt(s.times, t);
+  const n = s.moving.length, j = Math.min(i + 1, s.times.length - 1);
+  s.moving.forEach((object, k) => {
+    const a = 7 * (i * n + k), b = 7 * (j * n + k), f = s.frames;
+    object.position.set(f[a] + (f[b] - f[a]) * w, f[a + 1] + (f[b + 1] - f[a + 1]) * w, f[a + 2] + (f[b + 2] - f[a + 2]) * w);
+    qa.set(f[a + 4], f[a + 5], f[a + 6], f[a + 3]);
+    qb.set(f[b + 4], f[b + 5], f[b + 6], f[b + 3]);
+    object.quaternion.slerpQuaternions(qa, qb, w);
+  });
+  for (const skin of s.skins) {
+    const out = skin.position.array;
+    out.fill(0);
+    for (const bone of skin.bones) {
+      const p = bone.object.position, q = bone.object.quaternion;
+      const m = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q)).elements;
+      for (let k = 0; k < bone.count; k++) {
+        const i = bone.start + k, v = 3 * skinIds[i], w = skinWeights[i];
+        const x = skinLocal[3 * i], y = skinLocal[3 * i + 1], z = skinLocal[3 * i + 2];
+        out[v] += w * (p.x + m[0] * x + m[3] * y + m[6] * z);
+        out[v + 1] += w * (p.y + m[1] * x + m[4] * y + m[7] * z);
+        out[v + 2] += w * (p.z + m[2] * x + m[5] * y + m[8] * z);
+      }
+    }
+    skin.position.needsUpdate = true;
+    skin.mesh.geometry.computeVertexNormals();
+  }
+  // arrows (e.g. sweeps) shown from their time until the next episode starts
+  const episodeStart = Math.max(-Infinity, ...s.events.filter(e => e.kind === "text" && /^episode \d+/.test(e.text) && e.t <= t).map(e => e.t));
+  const visible = s.events.filter(e => e.kind === "arrow" && e.t <= t && e.t >= episodeStart);
+  if (visible.length !== s.arrows.children.length) {
+    s.arrows.clear();
+    for (const e of visible) {
+      const v = new THREE.Vector3().fromArray(e.vector), length = v.length();
+      if (length < 1e-6) continue;
+      const arrow = new THREE.ArrowHelper(v.normalize(), new THREE.Vector3().fromArray(e.origin), length,
+                                         new THREE.Color(e.colour || "#ffa040"), Math.min(0.05, length * 0.3), 0.025);
+      arrow.traverse(part => { if (part.material) { part.material.depthTest = false; part.renderOrder = 10; } });
+      s.arrows.add(arrow);
+    }
+  }
+}
+
+// ---- camera
+function fit(objects) {
+  const box = new THREE.Box3();                               // everything but floors
+  objects.forEach(o => o.traverse(child => { if (child.isMesh && !child.userData.plane) box.expandByObject(child); }));
+  if (box.isEmpty()) return;
+  const centre = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
+  controls.target.copy(centre);
+  camera.position.copy(centre).add(new THREE.Vector3(-0.9, -1.1, 0.8).multiplyScalar(Math.max(size, 1) * 0.75));
+  camera.near = size / 200; camera.far = size * 20; camera.updateProjectionMatrix();
+}
+let focus = null;
+$("home").onclick = () => { focus = null; renderScenes(); fit(scenes.filter(s => s.root.visible).map(s => s.root)); };
+
+// ---- side panel
+function renderScenes() {
+  $("scenes").replaceChildren(...scenes.map(s => {
+    const row = document.createElement("div");
+    row.className = "scene" + (focus === s ? " focus" : "");
+    const box = document.createElement("input");
+    box.type = "checkbox"; box.checked = s.root.visible;
+    box.onchange = () => { s.root.visible = box.checked; s.label.style.display = box.checked ? "" : "none"; };
+    const name = document.createElement("span");
+    name.textContent = s.name; name.title = "Focus the camera and the plot on this scene";
+    name.onclick = () => { focus = s; renderScenes(); fit([s.root]); drawPlot(); };
+    row.append(box, name);
+    return row;
+  }));
+}
+const allEvents = scenes.flatMap(s => s.events.filter(e => e.kind === "text").map(e => ({ ...e, scene: s.name })))
+  .sort((a, b) => a.t - b.t);
+$("events").replaceChildren(...allEvents.map(e => {
+  const row = document.createElement("div");
+  row.className = "event";
+  row.innerHTML = `<b>${e.t.toFixed(2)} s</b>`;
+  row.append(document.createTextNode((scenes.length > 1 ? e.scene + ": " : "") + e.text));
+  row.onclick = () => seek(e.t);
+  e.row = row;
+  return row;
+}));
+
+// ---- plot of the focused scene's values (each series scaled to its own range)
+const chart = $("chart"), ctx = chart.getContext("2d");
+const colours = ["#6aa8ff", "#ff9f43", "#4cd59b", "#ff6b81", "#c39bff", "#f5d76e"];
+function series(s) {
+  const out = new Map();
+  for (const e of s.events) if (e.kind === "value") { if (!out.has(e.path)) out.set(e.path, []); out.get(e.path).push([e.t, e.value]); }
+  return [...out.entries()];
+}
+function drawPlot() {
+  const w = chart.clientWidth, h = chart.clientHeight, dpr = window.devicePixelRatio;
+  chart.width = w * dpr; chart.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const s = focus || scenes[0];
+  const all = s ? series(s) : [];
+  const x = t => 8 + (w - 16) * (duration ? t / duration : 0);
+  $("legend").innerHTML = all.length ? all.map(([name, rows], i) => {
+    const values = rows.map(r => r[1]);
+    return `<span style="color:${colours[i % colours.length]}">■</span> ${name} (${Math.min(...values).toFixed(1)} to ${Math.max(...values).toFixed(1)})`;
+  }).join(" &nbsp; ") + (s ? ` — ${s.name}` : "") : "No plotted values; pick a scene on the right";
+  all.forEach(([, rows], i) => {
+    const values = rows.map(r => r[1]), lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+    ctx.strokeStyle = colours[i % colours.length]; ctx.lineWidth = 1.5; ctx.beginPath();
+    rows.forEach(([t, v], k) => { const y = h - 10 - (h - 34) * (v - lo) / span; k ? ctx.lineTo(x(t), y) : ctx.moveTo(x(t), y); });
+    ctx.stroke();
+  });
+  ctx.strokeStyle = "#d9dee6"; ctx.globalAlpha = 0.6; ctx.beginPath();
+  ctx.moveTo(x(now), 22); ctx.lineTo(x(now), h); ctx.stroke(); ctx.globalAlpha = 1;
+}
+
+// ---- playback
+let now = 0, playing = false, last = performance.now(), lastPlot = 0;
+function seek(t) { now = Math.min(Math.max(t, 0), duration); update(); }
+function update() {
+  scenes.forEach(s => pose(s, now));
+  $("slider").value = now;
+  $("clock").textContent = `${now.toFixed(2)} / ${duration.toFixed(2)} s`;
+  allEvents.forEach(e => e.row.classList.toggle("past", e.t <= now));
+}
+$("play").onclick = () => { playing = !playing; if (playing && now >= duration) now = 0; $("play").textContent = playing ? "Pause" : "Play"; };
+$("slider").oninput = e => { seek(Number(e.target.value)); drawPlot(); };
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  if (e.code === "ArrowRight") seek(now + 1 / info.fps);
+  if (e.code === "ArrowLeft") seek(now - 1 / info.fps);
+});
+
+const tmp = new THREE.Vector3();
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); drawPlot();
+}
+window.addEventListener("resize", resize);
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  if (playing) { now += dt * Number($("speed").value); if (now >= duration) { now = duration; playing = false; $("play").textContent = "Play"; } update(); }
+  if (playing && t - lastPlot > 150) { drawPlot(); lastPlot = t; }
+  controls.update();
+  renderer.render(world, camera);
+  const w = view.clientWidth, h = view.clientHeight;
+  for (const s of scenes) {                                   // scene names above each scene
+    if (!s.root.visible) continue;
+    tmp.copy(s.anchor).add(s.root.position).project(camera);
+    s.label.style.display = tmp.z < 1 ? "" : "none";
+    s.label.style.left = `${(tmp.x + 1) / 2 * w}px`; s.label.style.top = `${(1 - tmp.y) / 2 * h}px`;
+  }
+  requestAnimationFrame(frame);
+}
+renderScenes();
+resize();
+update();
+for (const s of scenes) {                                     // label anchor: above the scene at the start
+  const box = new THREE.Box3().expandByObject(s.root);
+  s.anchor = new THREE.Vector3((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, box.max.z + 0.05).sub(s.root.position);
+}
+fit(scenes.map(s => s.root));
+$("status").remove();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "policy": "runs/5090_live/v3_single_tight_pull_iter125.npz",
+  "router": "decisions",
+  "primitives": true,
+  "skills": {
+    "align_front": "runs/5090_live/v3_single_tight_pull_iter125.npz",
+    "pull_back": "runs/5090_live/v3_single_tight_pull_iter125.npz",
+    "seam_bridge": "runs/5090_live/v2_s2_seam_iter50.npz"
+  },
+  "max_length": 0.18,
+  "sample": false,
+  "max_sweeps": 14,
+  "pose_timeout": 60,
+  "finish_press": true,
+  "finish_press_passes": 1,
+  "press": ["--standoff", "0.20", "--lean-deg", "12", "--face", "back", "--sweep-contact", "-0.02", "--force", "20.0"]
+}
