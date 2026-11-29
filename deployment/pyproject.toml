@@ -8,6 +8,7 @@ dependencies = [
     "rerun-sdk[catalog]",
     "numpy",
     "opencv-python",
+    "mujoco>=3.17.0",
 ]
 
 [project.optional-dependencies]

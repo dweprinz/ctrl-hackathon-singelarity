@@ -81,7 +81,8 @@ class PrivilegedPerception:
                 for sy in (-1, 1):
                     for sz in (-1, 1):
                         p = d.geom_xpos[gid] + R @ np.array([sx * h[0], sy * h[1], sz * h[2]])
-                        across, along = p[0] - sim.tray_centre[0], -(p[1] - sim.tray_centre[1])
+                        across, leftward = (p[:2] - sim.tray_centre) @ sim.tray_rotation
+                        along = -leftward
                         z = (p[2] - rim) * 100
                         if across < -W / 4:
                             out["near"] = max(out["near"], z)
@@ -136,6 +137,76 @@ class PrivilegedPerception:
         buf = io.BytesIO()
         self.sim.snapshot(buf, width=640, height=480, **cam)
         return {"view": view, "width": 640, "height": 480, "source": self.source}, buf.getvalue()
+
+
+class JakobPerception:
+    """Live perception backed by Jakob's deployment/g1 Robot + WorldModel (obs.slab, obs.world_xyyaw)."""
+
+    source = "jakob_worldmodel"
+
+    def __init__(self, robot, cavity_length_cm: float = 121.0, cavity_width_cm: float = 51.75):
+        self.robot = robot
+        self.L = cavity_length_cm
+        self.W = cavity_width_cm
+
+    def _obs(self):
+        return self.robot.observe()
+
+    def perceive_slab(self) -> dict:
+        s = self._obs().slab
+        if not s:
+            return {"visible": False, "reason": "world model has no slab estimate yet", "source": self.source}
+        sig = s.get("sigma") or {}
+        return {
+            "visible": True,
+            "along_cm": round(float(s["dx"]) * 100.0, 1),
+            "across_cm": round(float(s["dy"]) * 100.0, 1),
+            "yaw_deg": round(float(np.degrees(s["yaw"])), 1),
+            "top_above_rim_cm": round(float(s["top"]) * 100.0, 1),
+            "in_tray": bool(s.get("in_tray", False)),
+            "sources": s.get("sources", []),
+            "sigma": {
+                "pos_cm": round(float(sig.get("dx", 0.015)) * 100.0, 2),
+                "yaw_deg": round(float(np.degrees(sig.get("yaw", 0.035))), 2),
+                "height_cm": round(float(sig.get("top", 0.008)) * 100.0, 2),
+            },
+            "source": self.source,
+        }
+
+    def measure_fill(self) -> dict:
+        s = self._obs().slab
+        if not s:
+            return {"inside_frac": 0.0, "max_proud_cm": None, "edge_proud_cm": {},
+                    "seated": False, "source": self.source}
+        along_cm, across_cm = float(s["dx"]) * 100.0, float(s["dy"]) * 100.0
+        yaw = abs(float(s["yaw"]))
+        eff_L = self.L * np.cos(yaw) + self.W * np.sin(yaw)
+        eff_W = self.W * np.cos(yaw) + self.L * np.sin(yaw)
+        overlap = max(0.0, (self.L - abs(along_cm) - max(0.0, eff_L - self.L) / 2)) * \
+            max(0.0, (self.W - abs(across_cm) - max(0.0, eff_W - self.W) / 2))
+        inside = float(np.clip(overlap / (self.L * self.W), 0.0, 1.0))
+        top_cm = float(s["top"]) * 100.0
+        tu, tv = float(s.get("tilt_u", 0.0)), float(s.get("tilt_v", 0.0))
+        edges = {
+            "near": round(top_cm - tv * (self.W / 2), 1),
+            "far": round(top_cm + tv * (self.W / 2), 1),
+            "left": round(top_cm - tu * (self.L / 2), 1),
+            "right": round(top_cm + tu * (self.L / 2), 1),
+        }
+        proud = max(edges.values())
+        seated = inside > 0.97 and proud < 1.0
+        return {"inside_frac": round(inside, 3), "max_proud_cm": round(proud, 1), "edge_proud_cm": edges,
+                "seated": bool(seated), "source": self.source}
+
+    def look(self, view: str = "head") -> tuple[dict, bytes | None]:
+        rgb = self._obs().rgb
+        if rgb is None:
+            return {"view": view, "visible": False, "source": self.source}, None
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.fromarray(rgb).save(buf, format="PNG")
+        h, w = rgb.shape[:2]
+        return {"view": view, "width": w, "height": h, "source": self.source}, buf.getvalue()
 
 
 def image_block(png: bytes) -> dict:

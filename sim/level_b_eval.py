@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from sim.flexible_slab import add_flexible_slab
-from sim.panel_scene import ASSETS, vec
+from sim.panel_scene import ASSETS, add_photo_material, add_tray_mesh_assets, add_tray_meshes, vec
 from slab_model import add_mixed_slab
 
 DEFAULT_FRICTION = 1.3
@@ -40,9 +40,8 @@ def add_level_b_scene(cfg, slab_model="mix", friction=DEFAULT_FRICTION):
         asset = root.find("asset")
         if asset is None:
             asset = ET.SubElement(root, "asset")
-        if asset.find("material[@name='insulation']") is None:
-            ET.SubElement(asset, "texture", name="insulation", type="2d", file=str(ASSETS / "insulation.png"))
-            ET.SubElement(asset, "material", name="insulation", texture="insulation", texuniform="false", specular=".08")
+        add_photo_material(asset, "insulation")
+        add_tray_mesh_assets(asset)
 
         world = root.find("worldbody")
         yaw = np.radians(cfg.yaw_deg)
@@ -53,11 +52,14 @@ def add_level_b_scene(cfg, slab_model="mix", friction=DEFAULT_FRICTION):
 
         def box(name, centre, size, rgba):
             ET.SubElement(frame, "geom", name=name, type="box", pos=" ".join(f"{v:.4f}" for v in centre),
-                          size=" ".join(f"{v / 2:.4f}" for v in size), rgba=rgba,
+                          size=" ".join(f"{v / 2:.4f}" for v in size), rgba="0 0 0 0",
                           contype="1", conaffinity="3", priority="1",
                           friction=f"{friction} .01 .001", solref="0.02 1.0", solimp="0.3 0.95 0.02 0.5 2")
 
         for index, offset in enumerate((0.0, width + cfg.tray_gap), start=1):
+            # The original mesh's long axis is local X. Here it runs along tray-frame Y.
+            add_tray_meshes(frame, pos=vec((offset + width / 2, 0, cfg.rim_height - dims["outer_depth"] / 2)),
+                            quat=vec((np.sqrt(.5), 0, 0, np.sqrt(.5))))
             timber, osb, rail_z = "0.86 0.74 0.52 1", "0.80 0.70 0.45 1", cfg.rim_height - depth / 2
             box(f"tray{index}_backing", (offset + width / 2, 0, cfg.rim_height - depth - back / 2), (width, length, back), osb)
             box(f"tray{index}_near_rail", (offset + rim / 2, 0, rail_z), (rim, length, depth), timber)
@@ -78,10 +80,6 @@ def add_level_b_scene(cfg, slab_model="mix", friction=DEFAULT_FRICTION):
             add_mixed_slab(slab, dims, deformable, tendons=tendons)
         else:
             add_flexible_slab(slab, dims, deformable, tendons=tendons, slab_model=slab_model)
-        # Allow G1 hand/arm geoms (contype=1) to collide cleanly with slab geoms (contype=2, conaffinity=1).
-        for geom in slab.findall(".//geom[@type='box']"):
-            geom.set("rgba", "0.62 0.50 0.36 1")
-            geom.set("group", "0")
 
     return scene
 

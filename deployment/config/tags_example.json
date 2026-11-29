@@ -1,0 +1,11 @@
+{
+  "dictionary": "DICT_4X4_50",
+  "size_m": 0.10,
+  "_comment": "world frame = wooden frame. origin at outer corner of the mock-up, x along the long side (1.31 m), y along the short side (0.6175 m), z up. Tag pose = marker centre [x, y, z, yaw_deg], marker flat, yaw = direction of the marker's printed +x axis. FILL IN after measuring.",
+  "tags": {
+    "0": [0.025, 0.025, 0.128, 0],
+    "1": [1.285, 0.025, 0.128, 0],
+    "2": [1.285, 0.5925, 0.128, 0],
+    "3": [0.025, 0.5925, 0.128, 0]
+  }
+}

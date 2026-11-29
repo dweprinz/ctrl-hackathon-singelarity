@@ -1,3 +1,5 @@
 .venv/
-logs/*.rrd
+logs/**/*.rrd
+logs/.replay_*/
+logs/.dbg/
 __pycache__/

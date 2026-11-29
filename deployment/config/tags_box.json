@@ -1,0 +1,23 @@
+{
+  "dictionary": "DICT_4X4_50",
+  "size_m": 0.0384,
+  "_frame": "World = the measured wall box (claude.ai artifact 'Wall mock-up box', 27 Nov 2026): outer 1.31 x 0.6175 x 0.128 m, 50 mm rim all round, one open cavity. Origin = outer top corner of the box at the robot's NEAR-LEFT when it faces the box from a long side. +x along the near long side to the robot's right, +y away from the robot across the box, +z up. z = 0 is the TOP of the rim (only x, y, yaw are used for localization). Floor is 0.80 m below the rim top (measured).",
+  "_tags": "[x, y, z, yaw_deg, size_m, roll_deg, spin_deg]. spin = tag turned in its own plane (scripts/tag_survey.py). roll 0 = flat face up, roll 90 = upright on the near side face, facing the robot. yaw 0 = printed +x arrow points to the robot's right.",
+  "tags": {
+    "_rim": "Printed at 96% (printer scaled): 38.4 mm black square, 48 mm cut-out on the 50 mm rim, flush with the outer edge(s), so centred 24 mm in from each outer edge (2 mm gap on the cavity side). Tag 0 is mounted turned: its +x arrow points to the near side (yaw -90)",
+    "_order": "IDs run clockwise seen from above (plan view with the near side at the bottom): rim 0-5 from the top-left = far-left corner (0 far-left, 1 far-middle, 2 far-right, 3 near-right, 4 near-middle, 5 near-left), then 6-7 down the right end (far to near) and 8-9 along the near side (right to left).",
+    "0": [0.024, 0.5935, 0.0, -90],
+    "1": [0.655, 0.5935, 0.0, 0],
+    "2": [1.286, 0.5935, 0.0, 0],
+    "3": [1.286, 0.024, 0.0, 0],
+    "4": [0.655, 0.024, 0.0, 0],
+    "5": [0.024, 0.024, 0.0, 0],
+    "_side": "Printed at 96%: 96 mm black square, 115 mm cut-out, upright on the short RIGHT end face (x = 1.31, 128 mm tall), facing away from the box (+x), top of the cut-out flush with the rim top, centre 57.5 mm below it, at 1/4 and 3/4 of the 617.5 mm width. Printed +x arrow points along +y (robot's right when it faces the end).",
+    "6": [1.31, 0.463, -0.0575, 90, 0.096, 90],
+    "7": [1.31, 0.154, -0.0575, 90, 0.096, 90],
+    "_near": "96 mm black / 115 mm cut-out, top flush with the rim top, upright on the near long side face (y = 0), facing the robot at its working spot, at 1/4 and 3/4 of the length. Printed +x arrow along +x, except tag 8, mounted upside down (spin 180).",
+    "8": [0.9825, 0.0, -0.0575, 0, 0.096, 90, 180],
+    "9": [0.3275, 0.0, -0.0575, 0, 0.096, 90]
+  },
+  "_route": "Start: robot ~0.64 m from the right end, facing it (x 1.95, y 0.31, yaw 180). Goal: middle of the near long side, facing the box. Keep the head on the box (--look-at box centre) so tags stay in view; there are no floor tags. run_policy.py --policy walk_to --tags config/tags_box.json --via 1.95 -0.55 --via 0.9 -0.55 --look-at 0.655 0.309 --goal 0.655 -0.35 90"
+}

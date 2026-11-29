@@ -24,6 +24,26 @@ def vec(values):
     return " ".join(str(float(x)) for x in values)
 
 
+def add_photo_material(asset, name):
+    if asset.find(f"material[@name='{name}']") is None:
+        ET.SubElement(asset, "texture", name=name, type="2d", file=str(ASSETS / f"{name}.png"))
+        ET.SubElement(asset, "material", name=name, texture=name, texuniform="false", specular=".08")
+
+
+def add_tray_mesh_assets(asset):
+    for name in ("timber", "osb"):
+        add_photo_material(asset, name)
+        mesh = f"tray_{name}"
+        if asset.find(f"mesh[@name='{mesh}']") is None:
+            ET.SubElement(asset, "mesh", name=mesh, file=str(ASSETS / f"{mesh}.obj"))
+
+
+def add_tray_meshes(body, **pose):
+    for material in ("timber", "osb"):
+        ET.SubElement(body, "geom", type="mesh", mesh=f"tray_{material}", material=material,
+                      contype="0", conaffinity="0", density="0", group="1", **pose)
+
+
 def scene_xml(rim_height=.798, *, rigid=False, split_stands=False, adjacent=False, slab_tray_friction=SLAB_TRAY_FRICTION, slab_model="coupled-strips"):
     dims = json.loads((ASSETS / "dimensions.json").read_text())
     root = ET.Element("mujoco", model="measured_insulation_trays")

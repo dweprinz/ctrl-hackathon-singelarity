@@ -21,6 +21,12 @@ class Obs:
     tick: int = 0
     rgb: np.ndarray | None = None      # (H,W,3) uint8, if a camera is attached
     depth: np.ndarray | None = None    # (H,W) uint16 mm, RealSense only
+    lidar: np.ndarray | None = None    # (N,4) float32 x,y,z,intensity in livox_frame (head), if --lidar
+    odom_xyyaw: tuple | None = None    # robot's own estimate (rt/odommodestate): x, y [m], yaw [rad] in odom frame
+    odom_vel: np.ndarray | None = None # (3,) vx, vy, vyaw body frame
+    world_xyyaw: tuple | None = None   # fused pose in the tag/world frame, None until a tag has been seen
+    fix_fresh: bool = False            # True while the last ArUco fix is recent
+    slab: dict | None = None           # newest fused slab estimate (g1/worldmodel.py): top, dx, dy, yaw, in_tray, sources, t
 
     @property
     def arm_q(self) -> np.ndarray:
@@ -37,6 +43,7 @@ class Action:
     arm_tau_ff: np.ndarray | None = None     # (17,) feedforward torque, default 0
     hand_q: np.ndarray | None = None         # (12,) 0 closed .. 1 open, right 0-5, left 6-11
     weight: float = 1.0                      # arm_sdk blend. 1 = policy owns arms. Ramped by the robot wrapper.
+    vel: tuple | None = None                 # (vx, vy, vyaw) body frame [m/s, m/s, rad/s]; walking via LocoClient
     info: dict = field(default_factory=dict) # free-form, logged as text
 
     @staticmethod

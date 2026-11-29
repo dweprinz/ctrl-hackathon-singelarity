@@ -33,9 +33,11 @@ def harness() -> Harness:
         # stdout belongs to the MCP protocol: send the sim's prints to stderr
         real_stdout, sys.stdout = sys.stdout, sys.stderr
         try:
+            from harness.tray import TrayPlacement
             from sim.tnijdam_primitives import TnijdamPrimitives
+            placement = TrayPlacement.load(cfg.get("box_state"))
             sim = TnijdamPrimitives(cfg.get("along_cm", 0.0), cfg.get("across_cm", -8.0), cfg.get("yaw_deg", 0.0),
-                                    seed=cfg.get("seed", 0))
+                                    seed=cfg.get("seed", 0), extra_args=placement.press_args())
         finally:
             sys.stdout = real_stdout
         noise = NoiseModel.off() if cfg.get("noise") == "off" else NoiseModel()

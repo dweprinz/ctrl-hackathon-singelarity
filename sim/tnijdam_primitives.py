@@ -76,7 +76,10 @@ class TnijdamPrimitives:
         m.opt.cone = mujoco.mjtCone.mjCONE_ELLIPTIC   # same contact model as benchmarks/runner.py
         m.opt.impratio = 10.0
         self.dims = json.loads((ASSETS / "dimensions.json").read_text())
-        self.tray_centre = np.array([cfg.standoff + self.dims["outer_width"] / 2, cfg.shift])
+        yaw = np.radians(cfg.yaw_deg)
+        c, s = np.cos(yaw), np.sin(yaw)
+        self.tray_rotation = np.array([[c, -s], [s, c]])
+        self.tray_centre = np.array([cfg.standoff, cfg.shift]) + self.tray_rotation[:, 0] * self.dims["outer_width"] / 2
         self.slab_id = m.body("slab").id
         self.slab_q = m.joint("slab_free").qposadr[0]
         self.base_geoms = [i for i in range(m.ngeom)
@@ -93,8 +96,8 @@ class TnijdamPrimitives:
     def reset_slab(self, along_cm, across_cm, yaw_deg, settle_steps=250):
         """Put the slab on top of the tray at this offset and let it settle."""
         d = self.robot.data
-        yaw = np.pi / 2 + np.radians(yaw_deg)
-        xy = self.tray_centre + np.array([across_cm / 100.0, -along_cm / 100.0])
+        yaw = np.pi / 2 + np.radians(self.cfg.yaw_deg + yaw_deg)
+        xy = self.tray_centre + self.tray_rotation @ np.array([across_cm / 100.0, -along_cm / 100.0])
         d.qpos[self.slab_q:self.slab_q + 7] = (*xy, self.cfg.rim_height + self.dims["cavity_depth"] / 2 + 0.01,
                                                np.cos(yaw / 2), 0, 0, np.sin(yaw / 2))
         d.qvel[self.robot.model.joint("slab_free").dofadr[0]:][:6] = 0
@@ -105,9 +108,9 @@ class TnijdamPrimitives:
     def pose(self):
         """Slab pose relative to the target tray, plus how far it sits above seated."""
         d = self.robot.data
-        pos = d.xpos[self.slab_id][:2] - self.tray_centre
+        pos = (d.xpos[self.slab_id][:2] - self.tray_centre) @ self.tray_rotation
         rot = d.xmat[self.slab_id].reshape(3, 3)
-        yaw = (np.arctan2(rot[1, 0], rot[0, 0]) - np.pi / 2 + np.pi) % (2 * np.pi) - np.pi
+        yaw = (np.arctan2(rot[1, 0], rot[0, 0]) - np.radians(self.cfg.yaw_deg) - np.pi / 2 + np.pi) % (2 * np.pi) - np.pi
         seated_z = self.cfg.rim_height - self.dims["cavity_depth"] / 2
         floor_z = self.cfg.rim_height - self.dims["cavity_depth"]
         top = -np.inf

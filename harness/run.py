@@ -22,12 +22,15 @@ from harness.agents import ClaudeAgent, ClaudeCodeAgent, HeuristicAgent  # noqa:
 from harness.perception import NoiseModel, PrivilegedPerception  # noqa: E402
 from harness.primitives import SimPrimitives  # noqa: E402
 from harness.tools import Harness  # noqa: E402
+from harness.tray import TrayPlacement  # noqa: E402
 from sim.tnijdam_primitives import TnijdamPrimitives  # noqa: E402
 
 
 def run_episode(agent, along_cm=0.0, across_cm=-8.0, yaw_deg=0.0, noise=None, max_primitives=8, seed=0,
-                out_root=REPO / "runs/harness", viewer=False) -> dict:
-    sim = TnijdamPrimitives(along_cm, across_cm, yaw_deg, viewer=viewer, seed=seed)
+                out_root=REPO / "runs/harness", viewer=False, box_state=None) -> dict:
+    placement = TrayPlacement.load(box_state)
+    sim = TnijdamPrimitives(along_cm, across_cm, yaw_deg, viewer=viewer, seed=seed,
+                            extra_args=placement.press_args())
     out = out_root / f"{datetime.now():%Y%m%d-%H%M%S}_{type(agent).__name__.replace('Agent', '').lower()}"
     h = Harness(PrivilegedPerception(sim, noise, seed=seed), SimPrimitives(sim), out, max_primitives=max_primitives)
     start = sim.pose()
@@ -39,7 +42,7 @@ def run_episode(agent, along_cm=0.0, across_cm=-8.0, yaw_deg=0.0, noise=None, ma
     truth = sim.pose()
     result = {"start_true_pose": start, "end_true_pose": truth, "seated": h.done["final_fill"]["seated"],
               "claimed_success": h.done["claimed_success"], "primitives_used": h.used, "agent_info": info,
-              "perception": h.perception.source,
+              "perception": h.perception.source, "tray_source": placement.source,
               "noise": vars(noise) if noise else vars(NoiseModel())}
     path = h.save(result)
     sim.snapshot(out / "final_overview.png")
@@ -51,11 +54,12 @@ def run_episode(agent, along_cm=0.0, across_cm=-8.0, yaw_deg=0.0, noise=None, ma
 
 
 def run_cli_episode(agent, along_cm=0.0, across_cm=-8.0, yaw_deg=0.0, noise="default", max_primitives=8, seed=0,
-                    out_root=REPO / "runs/harness") -> dict:
+                    out_root=REPO / "runs/harness", box_state=None) -> dict:
     """Episode driven by a CLI agent: the sim lives in the MCP server process, which writes episode.json."""
     out = out_root / f"{datetime.now():%Y%m%d-%H%M%S}_claude_code"
     cfg = {"along_cm": along_cm, "across_cm": across_cm, "yaw_deg": yaw_deg, "noise": noise,
-           "max_primitives": max_primitives, "seed": seed, "out_dir": str(out)}
+           "max_primitives": max_primitives, "seed": seed, "out_dir": str(out),
+           "box_state": str(Path(box_state).resolve()) if box_state else None}
     task = (f"New episode. Primitive budget: {max_primitives}. The slab has been placed on the tray; "
             "get it seated and call finish.")
     info = agent.run_episode(cfg, task)
@@ -81,14 +85,15 @@ def main():
     ap.add_argument("--max-primitives", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--viewer", action="store_true", help="MuJoCo window (macOS: run with mjpython)")
+    ap.add_argument("--box-state", type=Path, default=None, help="JSON snapshot of Jakob's box and robot world poses")
     a = ap.parse_args()
     if a.agent == "claude-code":
         run_cli_episode(ClaudeCodeAgent(a.model or "opus", a.effort), a.along_cm, a.across_cm, a.yaw_deg, a.noise,
-                        a.max_primitives, a.seed)
+                        a.max_primitives, a.seed, box_state=a.box_state)
         return
     agent = ClaudeAgent(a.model or "claude-opus-5-5", a.effort) if a.agent == "claude" else HeuristicAgent()
     run_episode(agent, a.along_cm, a.across_cm, a.yaw_deg, NoiseModel.off() if a.noise == "off" else NoiseModel(),
-                a.max_primitives, a.seed, viewer=a.viewer)
+                a.max_primitives, a.seed, viewer=a.viewer, box_state=a.box_state)
 
 
 if __name__ == "__main__":
