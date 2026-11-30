@@ -243,7 +243,7 @@ def build_intro_and_outro(work, w=1280, h=720):
         b64 = base64.b64encode(f.read()).decode("ascii")
 
     p1_svg, _ = pill_svg(
-        76, 466, "1st Place · Insulate the Wall (€1,000)", font_size=16,
+        76, 466, "1st Place · Insulate the Wall", font_size=16,
         dot_color=None, icon_path=TROPHY_PATH,
         bg="#E0B25A", fg="#16241E", border="#C7963B", height=38, pad_x=15,
     )
