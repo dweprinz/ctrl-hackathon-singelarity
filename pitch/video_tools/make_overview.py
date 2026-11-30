@@ -243,17 +243,17 @@ def build_intro_and_outro(work, w=1280, h=720):
         b64 = base64.b64encode(f.read()).decode("ascii")
 
     p1_svg, _ = pill_svg(
-        76, 442, "1st Place · Insulate the Wall (€1,000)", font_size=16,
+        76, 466, "1st Place · Insulate the Wall (€1,000)", font_size=16,
         dot_color=None, icon_path=TROPHY_PATH,
         bg="#E0B25A", fg="#16241E", border="#C7963B", height=38, pad_x=15,
     )
     p2_svg, w2 = pill_svg(
-        76, 492, "Best Use of AI", font_size=15,
+        76, 516, "Best Use of AI", font_size=15,
         dot_color=None, icon_path=MEDAL_PATH,
         bg="#1F4C34", fg="#F4EFE4", border="#36684C", height=36, pad_x=14,
     )
     p3_svg, _ = pill_svg(
-        76 + w2 + 10, 492, "Most Market-Ready Solution", font_size=15,
+        76 + w2 + 10, 516, "Most Market-Ready Solution", font_size=15,
         dot_color=None, icon_path=MEDAL_PATH,
         bg="#1F4C34", fg="#F4EFE4", border="#36684C", height=36, pad_x=14,
     )
@@ -270,17 +270,18 @@ def build_intro_and_outro(work, w=1280, h=720):
   </defs>
 
   <rect width="{w}" height="{h}" fill="#16241E"/>
-  <rect x="76" y="138" width="56" height="5" rx="2.5" fill="#E0B25A"/>
-  <text x="76" y="178" font-family="{FONT_MONO}" font-size="15" font-weight="600"
-        letter-spacing="2.2" fill="#E0B25A">CONSTRUCTION ROBOTICS HACKATHON 2026</text>
-  <text x="76" y="206" font-family="{FONT_MONO}" font-size="14" font-weight="500"
-        letter-spacing="1.6" fill="#8FA697">TEAM SINGELARITY · CTRL LAB, RWTH AACHEN</text>
+  <rect x="76" y="122" width="56" height="5" rx="2.5" fill="#E0B25A"/>
+  <text x="76" y="162" font-family="{FONT_MONO}" font-size="15" font-weight="600"
+        letter-spacing="2.2" fill="#E0B25A">CTRL LAB · RWTH AACHEN · NOV 2026</text>
 
-  <text x="76" y="302" font-family="{FONT_SANS}" font-size="68" font-weight="650"
-        letter-spacing="-1.8" fill="#F4EFE4">Insulate the Wall</text>
-  <text x="76" y="362" font-family="{FONT_SANS}" font-size="25" font-weight="400"
+  <text x="76" y="242" font-family="{FONT_SANS}" font-size="56" font-weight="650"
+        letter-spacing="-1.6" fill="#F4EFE4">Construction Robotics</text>
+  <text x="76" y="308" font-family="{FONT_SANS}" font-size="56" font-weight="650"
+        letter-spacing="-1.6" fill="#F4EFE4">Hackathon 2026</text>
+
+  <text x="76" y="376" font-family="{FONT_SANS}" font-size="24" font-weight="400"
         fill="#B9CDBF">Agentic robotics &amp; RL for deformable</text>
-  <text x="76" y="398" font-family="{FONT_SANS}" font-size="25" font-weight="400"
+  <text x="76" y="410" font-family="{FONT_SANS}" font-size="24" font-weight="400"
         fill="#B9CDBF">insulation on a Unitree G1 humanoid</text>
 
   {p1_svg}
@@ -306,10 +307,10 @@ def build_intro_and_outro(work, w=1280, h=720):
     # Outro slide with matching gold trophy & dark-green medal award cards
     outro_doc = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
   <rect width="{w}" height="{h}" fill="#16241E"/>
-  <text x="92" y="170" font-family="{FONT_MONO}" font-size="17" font-weight="600"
-        letter-spacing="2.4" fill="#E0B25A">RESULTS &amp; AWARDS · CTRL HACKATHON 2026</text>
+  <text x="92" y="170" font-family="{FONT_MONO}" font-size="16" font-weight="600"
+        letter-spacing="2.2" fill="#E0B25A">CONSTRUCTION ROBOTICS HACKATHON 2026 · CTRL LAB, RWTH AACHEN</text>
   <text x="92" y="242" font-family="{FONT_SANS}" font-size="54" font-weight="650"
-        letter-spacing="-1.2" fill="#F4EFE4">Team Singelarity</text>
+        letter-spacing="-1.2" fill="#F4EFE4">Results &amp; Awards</text>
 
   <!-- Card 1: Gold 1st Place -->
   <rect x="92" y="290" width="346" height="194" rx="18" fill="#0F1A15" stroke="#E0B25A" stroke-width="2.2"/>
