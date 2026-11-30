@@ -348,9 +348,23 @@ def build_intro_and_outro(work, w=1280, h=720):
     return intro_png, outro_png
 
 
+def build_challenge_overlay(work, w=1280, h=720):
+    body = (
+        header_bar_svg(w, "THE CHALLENGE · INSULATE THE WALL", "Prefab timber walls are still insulated by hand", "Unitree G1 + Inspire hands")
+        + f"""
+        <rect x="0" y="{h - 68}" width="{w}" height="68" fill="rgba(22,36,30,0.92)"/>
+        <line x1="0" y1="{h - 68}" x2="{w}" y2="{h - 68}" stroke="#2D4338" stroke-width="1.5"/>
+        <text x="{w/2}" y="{h - 38}" text-anchor="middle" font-family="{FONT_SANS}" font-size="18" font-weight="500" fill="#F4EFE4">The challenge is to fit soft, deformable mineral wool cleanly into a timber wall cavity.</text>
+        <text x="{w/2}" y="{h - 14}" text-anchor="middle" font-family="{FONT_SANS}" font-size="15.5" font-weight="400" fill="#B9CDBF">Rigid automation struggles with compliant wool — a humanoid fits the existing assembly table.</text>
+        """
+    )
+    return render_svg(work, "ov_challenge", wrap_svg(body, w, h), w, h)
+
+
 def build_overview(work, out_mp4, out_jpg):
     w, h, xf = 1280, 720, 0.40
     intro_png, outro_png = build_intro_and_outro(work, w, h)
+    ov_chal = build_challenge_overlay(work, w, h)
 
     ov_1a = render_svg(work, "ov_1a", wrap_svg(
         header_bar_svg(w, "01 · PERCEPTION", "Multi-sensor fusion dashboard", "Real G1 · 2× speed"), w, h
@@ -375,7 +389,7 @@ def build_overview(work, out_mp4, out_jpg):
     ov_2 = render_svg(work, "ov_2", wrap_svg(ov_2_pill, w, h), w, h)
 
     ov_3a_body = (
-        header_bar_svg(w, "03 · REINFORCEMENT LEARNING", "Learning the press skill in deformable sim", "MuJoCo 4 · PPO")
+        header_bar_svg(w, "03 · DEFORMABLE SIM & RL", "Learning the press skill in calibrated MuJoCo 4", "Best Use of AI · PPO")
         + f"""
         <rect x="0" y="630" width="{w}" height="90" fill="#16241E"/>
         <line x1="0" y1="630" x2="{w}" y2="630" stroke="#2D4338" stroke-width="1.5"/>
@@ -416,21 +430,25 @@ def build_overview(work, out_mp4, out_jpg):
         durs.append(dur_out)
 
     crop_real = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
+    # Frame the challenge hook cleanly between the 74 px top bar and 68 px bottom bar (578 px band)
+    crop_chal = f"scale={w}:578:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:578:0:30,pad={w}:{h}:0:74:color=#16241E"
+
     add_still("00_intro", intro_png, 3.2)
-    add_clip("01a_perc", os.path.join(MEDIA, "02_perception.mp4"), 0.0, 8.4, 4.2,
+    add_clip("00b_chal", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 4.2, crop_chal, ov_chal)
+    add_clip("01a_perc", os.path.join(MEDIA, "02_perception.mp4"), 0.0, 8.4, 4.0,
              f"scale=-2:626:flags=lanczos,pad={w}:{h}:(ow-iw)/2:84:color=#16241E", ov_1a)
-    add_clip("01b_loc", os.path.join(MEDIA, "03_localization.mp4"), 0.0, 8.5, 4.2,
+    add_clip("01b_loc", os.path.join(MEDIA, "03_localization.mp4"), 0.0, 8.5, 4.0,
              f"scale={w - 48}:-2:flags=lanczos,pad={w}:{h}:(ow-iw)/2:130:color=#16241E", ov_1b)
-    add_clip("01c_slab", os.path.join(MEDIA, "04_slab_perception.mp4"), 0.0, 3.0, 2.8,
+    add_clip("01c_slab", os.path.join(MEDIA, "04_slab_perception.mp4"), 0.0, 3.0, 2.6,
              f"scale=-2:570:flags=lanczos,pad={w}:{h}:(ow-iw)/2:92:color=#16241E", ov_1c)
-    add_clip("02_harness", os.path.join(MEDIA, "05_harness_sim.mp4"), 0.0, 29.5, 13.0,
+    add_clip("02_harness", os.path.join(MEDIA, "05_harness_sim.mp4"), 0.0, 29.5, 12.5,
              f"scale={w}:{h}:flags=lanczos", ov_2)
     add_clip("03a_rlprog", os.path.join(MEDIA, "06_rl_progression.mp4"), 0.0, 8.3, 5.5,
              f"scale={w}:-2:flags=lanczos,pad={w}:{h}:0:80:color=#16241E", ov_3a)
     add_clip("03b_rlfleet", os.path.join(MEDIA, "08_rl_fleet.mp4"), 0.0, 7.5, 5.0,
              f"scale={w}:{h}:flags=lanczos", ov_3b)
-    add_clip("04a_app", os.path.join(REAL_CUTS, "1_approach.mp4"), 0.0, 5.0, 2.4, crop_real, ov_4a)
-    add_clip("04b_grp", os.path.join(REAL_CUTS, "2_grasp.mp4"), 0.0, 4.7, 2.5, crop_real, ov_4b)
+    add_clip("04a_app", os.path.join(REAL_CUTS, "1_approach.mp4"), 0.0, 5.0, 2.2, crop_real, ov_4a)
+    add_clip("04b_grp", os.path.join(REAL_CUTS, "2_grasp.mp4"), 0.0, 4.7, 2.4, crop_real, ov_4b)
     add_clip("04c_pul", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 3.8, crop_real, ov_4c)
     add_clip("04d_prs", os.path.join(REAL_CUTS, "4_press.mp4"), 0.0, 3.2, 3.0, crop_real, ov_4d)
     add_still("05_outro", outro_png, 3.0)

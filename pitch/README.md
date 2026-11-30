@@ -64,14 +64,15 @@ Sim clips: `sim/slab_lab/tray_pull.py` (command in `sim/slab_lab/README.md`).
 
 ## Compiled overview video
 
-`media/overview.mp4` stitches the pitch clips and real-robot cuts into a single 48 s showcase:
+`media/overview.mp4` stitches the pitch clips and real-robot cuts into a single ~51 s showcase:
 
 1. **Intro slide** (`team_photo.jpg` + award badges: 1st Place in *Insulate the Wall*, Best Use of AI, Most Market-Ready Solution).
-2. **Perception & localization (Real G1)**: multi-sensor Rerun dashboard (`02_perception.mp4`), ArUco + LiDAR EKF (`03_localization.mp4`), and `perceive_slab()` 3D box fit (`04_slab_perception.mp4`).
-3. **Agentic harness (Real fit + Sim)**: reasoning trace + tool calls (`05_harness_sim.mp4`).
-4. **RL in deformable sim**: 1x3 learning progression (`06_rl_progression.mp4`) and 16-robot parallel fleet (`08_rl_fleet.mp4`).
-5. **Real Unitree G1 execution**: `real_cuts/1_approach.mp4` through `4_press.mp4` with tool-call chips and real side-camera before/after measurements.
-6. **Outro slide**: awards summary and team credits.
+2. **The challenge (Real G1 hook)**: shows the Unitree G1 manipulating mineral wool in the timber frame, framing why deformable insulation is still done by hand.
+3. **Perception & localization (Real G1)**: multi-sensor Rerun dashboard (`02_perception.mp4`), ArUco + LiDAR EKF (`03_localization.mp4`), and `perceive_slab()` 3D box fit (`04_slab_perception.mp4`).
+4. **Agentic harness (Real fit + Sim)**: reasoning trace + tool calls (`05_harness_sim.mp4`).
+5. **Deformable sim & RL (Best Use of AI)**: 1x3 learning progression (`06_rl_progression.mp4`) and 16-robot parallel fleet (`08_rl_fleet.mp4`).
+6. **Real Unitree G1 execution**: `real_cuts/1_approach.mp4` through `4_press.mp4` with tool-call chips and real side-camera before/after measurements.
+7. **Outro slide**: awards summary and team credits.
 
 To regenerate (uses `ffmpeg` and `rsvg-convert`, e.g. `brew install ffmpeg librsvg`):
 
