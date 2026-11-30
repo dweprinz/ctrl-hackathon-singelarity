@@ -362,35 +362,14 @@ def build_challenge_overlay(work, w=1280, h=720):
 
 
 def build_rl_bridge(work, w=1280, h=720):
-    badge_svg, _ = pill_svg(
-        w - 92, 136, "Best Use of AI", font_size=15, dot_color=None, icon_path=MEDAL_PATH,
-        bg="#1F4C34", fg="#F4EFE4", border="#36684C", height=36, pad_x=14, align_right=True,
-    )
+    bar_w = 68
     doc = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
   <rect width="{w}" height="{h}" fill="#16241E"/>
-  <rect x="92" y="138" width="56" height="5" rx="2.5" fill="#E0B25A"/>
-  <text x="92" y="178" font-family="{FONT_MONO}" font-size="16" font-weight="600"
-        letter-spacing="2.2" fill="#E0B25A">03 · REAL-TO-SIM ALIGNMENT FOR REINFORCEMENT LEARNING</text>
-  {badge_svg}
-
-  <text x="92" y="256" font-family="{FONT_SANS}" font-size="52" font-weight="650"
-        letter-spacing="-1.3" fill="#F4EFE4">From scripted sim to learned RL skills</text>
-  <text x="92" y="304" font-family="{FONT_SANS}" font-size="23" font-weight="400"
-        fill="#B9CDBF">Hand-coding manipulation for soft mineral wool is brittle — so we align the sim and learn the skill.</text>
-
-  <!-- Pillar 1: Real-to-Sim Alignment -->
-  <rect x="92" y="356" width="528" height="206" rx="18" fill="#0F1A15" stroke="#36684C" stroke-width="2"/>
-  <text x="124" y="402" font-family="{FONT_MONO}" font-size="14" font-weight="600" letter-spacing="1.8" fill="#93D8A8">STEP 1 · REAL-TO-SIM ALIGNMENT</text>
-  <text x="124" y="446" font-family="{FONT_SANS}" font-size="28" font-weight="650" fill="#F4EFE4">Calibrated deformable rockwool</text>
-  <text x="124" y="488" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">Fitted MuJoCo 4 soft-body stiffness, friction,</text>
-  <text x="124" y="518" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">and +10 mm oversize to real bending tests.</text>
-
-  <!-- Pillar 2: Reinforcement Learning -->
-  <rect x="660" y="356" width="528" height="206" rx="18" fill="#0F1A15" stroke="#E0B25A" stroke-width="2"/>
-  <text x="692" y="402" font-family="{FONT_MONO}" font-size="14" font-weight="600" letter-spacing="1.8" fill="#E0B25A">STEP 2 · REINFORCEMENT LEARNING</text>
-  <text x="692" y="446" font-family="{FONT_SANS}" font-size="28" font-weight="650" fill="#F4EFE4">Closed-loop 50 Hz PPO policy</text>
-  <text x="692" y="488" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">Trained bimanual press primitives across</text>
-  <text x="692" y="518" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">18,336 domain-randomized worlds.</text>
+  <text x="{w/2}" y="336" text-anchor="middle" font-family="{FONT_SANS}" font-size="60" font-weight="650"
+        letter-spacing="-1.4" fill="#F4EFE4">Real-to-sim alignment</text>
+  <text x="{w/2}" y="408" text-anchor="middle" font-family="{FONT_SANS}" font-size="60" font-weight="650"
+        letter-spacing="-1.4" fill="#F4EFE4">for reinforcement learning</text>
+  <rect x="{(w - bar_w)/2}" y="446" width="{bar_w}" height="5" rx="2.5" fill="#E0B25A"/>
 </svg>
 """
     return render_svg(work, "ov_rl_bridge", doc, w, h)
@@ -480,13 +459,11 @@ def build_overview(work, out_mp4, out_jpg):
              f"scale={w - 48}:-2:flags=lanczos,pad={w}:{h}:(ow-iw)/2:130:color=#16241E", ov_1b)
     add_clip("01c_slab", os.path.join(MEDIA, "04_slab_perception.mp4"), 0.0, 3.0, 2.5,
              f"scale=-2:570:flags=lanczos,pad={w}:{h}:(ow-iw)/2:92:color=#16241E", ov_1c)
-    # Harness trace in sim (0..27.7s) + clean unhurried hold of "Right tools -> fast decisions." (27.7..29.53s -> 2.6s)
-    add_clip("02a_harness", os.path.join(MEDIA, "05_harness_sim.mp4"), 0.0, 27.7, 14.0,
+    # Harness trace in sim (trimmed at 27.5s right on "Seated. Done. / finish(success=true)")
+    add_clip("02_harness", os.path.join(MEDIA, "05_harness_sim.mp4"), 0.0, 27.5, 13.8,
              f"scale={w}:{h}:flags=lanczos", ov_2)
-    add_clip("02b_fastdec", os.path.join(MEDIA, "05_harness_sim.mp4"), 27.7, 1.83, 2.6,
-             f"scale={w}:{h}:flags=lanczos", None)
-    # Chapter 3: Real-to-Sim Alignment for Reinforcement Learning
-    add_still("03_bridge", rl_bridge_png, 3.0)
+    # Clean minimal transition slide into RL
+    add_still("03_bridge", rl_bridge_png, 2.6)
     add_clip("03a_rlprog", os.path.join(MEDIA, "06_rl_progression.mp4"), 0.0, 8.3, 5.4,
              f"scale={w}:-2:flags=lanczos,pad={w}:{h}:0:80:color=#16241E", ov_3a)
     add_clip("03b_rlfleet", os.path.join(MEDIA, "08_rl_fleet.mp4"), 0.0, 7.5, 5.0,
