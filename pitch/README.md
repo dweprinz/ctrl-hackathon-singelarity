@@ -12,7 +12,7 @@ without the original chat. The live version is a claude.ai Slides artifact
 | `deck.html` | Standalone copy built from `deck/` by `build_deck.py`. Open it in a browser; arrow keys or click to move, `f` for fullscreen, `n` toggles notes. |
 | `build_deck.py` | `python3 pitch/build_deck.py` rebuilds `deck.html`; maps the live deck's `/_blob/<id>` media to files in `media/`. |
 | `media/NN_*.mp4` | One looping video per video slide; the `.jpg` next to each is its poster frame. |
-| `media/overview.mp4` | Compiled 48 s end-to-end overview video (`1280x720`, H.264) built by `video_tools/make_overview.py` (poster: `media/overview.jpg`). |
+| `media/overview.mp4` | Compiled 56 s end-to-end overview video (`1280x720`, H.264) built by `video_tools/make_overview.py` (poster: `media/overview.jpg`). |
 | `media/team_photo.jpg` | Team Singelarity with the Unitree G1 and timber wall mock-up, used on the intro slide of `overview.mp4`. |
 | `video_tools/make_overview.py` | Reproducible script that generates `media/overview.mp4` (and optional `--montage` 12.5 s cut) from `media/` and `real_cuts/`. |
 | `loop/` | Jakob's animated loop slide as he delivered it (now `deck/slides/loop.html`). |
@@ -64,13 +64,13 @@ Sim clips: `sim/slab_lab/tray_pull.py` (command in `sim/slab_lab/README.md`).
 
 ## Compiled overview video
 
-`media/overview.mp4` stitches the pitch clips and real-robot cuts into a single ~51 s showcase:
+`media/overview.mp4` stitches the pitch clips and real-robot cuts into a single ~56 s showcase:
 
 1. **Intro slide** (`team_photo.jpg` + award badges: 1st Place in *Insulate the Wall*, Best Use of AI, Most Market-Ready Solution).
 2. **The challenge (Real G1 hook)**: shows the Unitree G1 manipulating mineral wool in the timber frame, framing why deformable insulation is still done by hand.
 3. **Perception & localization (Real G1)**: multi-sensor Rerun dashboard (`02_perception.mp4`), ArUco + LiDAR EKF (`03_localization.mp4`), and `perceive_slab()` 3D box fit (`04_slab_perception.mp4`).
-4. **Agentic harness (Real fit + Sim)**: reasoning trace + tool calls (`05_harness_sim.mp4`).
-5. **Deformable sim & RL (Best Use of AI)**: 1x3 learning progression (`06_rl_progression.mp4`) and 16-robot parallel fleet (`08_rl_fleet.mp4`).
+4. **Agentic harness (in sim)**: reasoning trace + tool calls (`05_harness_sim.mp4`), followed by an unhurried 2.6 s hold on `"Right tools → fast decisions."`.
+5. **Real-to-Sim Alignment for Reinforcement Learning (Best Use of AI)**: bridge slide framing calibrated deformable rockwool physics + closed-loop 50 Hz PPO, followed by the 1x3 RL learning progression (`06_rl_progression.mp4`) and 16-robot parallel fleet across 18,336 randomized worlds (`08_rl_fleet.mp4`).
 6. **Real Unitree G1 execution**: `real_cuts/1_approach.mp4` through `4_press.mp4` with tool-call chips and real side-camera before/after measurements.
 7. **Outro slide**: awards summary and team credits.
 

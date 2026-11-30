@@ -328,7 +328,7 @@ def build_intro_and_outro(work, w=1280, h=720):
   <text x="548" y="336" font-family="{FONT_MONO}" font-size="13" font-weight="600" letter-spacing="1.5" fill="#93D8A8">SPECIAL PRIZE</text>
   <text x="548" y="356" font-family="{FONT_SANS}" font-size="15" font-weight="600" fill="#B9CDBF">$1,000 API credits</text>
   <text x="492" y="416" font-family="{FONT_SANS}" font-size="32" font-weight="650" fill="#F4EFE4">Best Use of AI</text>
-  <text x="492" y="454" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">Deformable simulation realism</text>
+  <text x="492" y="454" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">Real-to-sim alignment for RL</text>
 
   <!-- Card 3: Dark-green Most Market-Ready Solution -->
   <rect x="840" y="290" width="348" height="194" rx="18" fill="#0F1A15" stroke="#36684C" stroke-width="2"/>
@@ -361,10 +361,46 @@ def build_challenge_overlay(work, w=1280, h=720):
     return render_svg(work, "ov_challenge", wrap_svg(body, w, h), w, h)
 
 
+def build_rl_bridge(work, w=1280, h=720):
+    badge_svg, _ = pill_svg(
+        w - 92, 136, "Best Use of AI", font_size=15, dot_color=None, icon_path=MEDAL_PATH,
+        bg="#1F4C34", fg="#F4EFE4", border="#36684C", height=36, pad_x=14, align_right=True,
+    )
+    doc = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+  <rect width="{w}" height="{h}" fill="#16241E"/>
+  <rect x="92" y="138" width="56" height="5" rx="2.5" fill="#E0B25A"/>
+  <text x="92" y="178" font-family="{FONT_MONO}" font-size="16" font-weight="600"
+        letter-spacing="2.2" fill="#E0B25A">03 · REAL-TO-SIM ALIGNMENT FOR REINFORCEMENT LEARNING</text>
+  {badge_svg}
+
+  <text x="92" y="256" font-family="{FONT_SANS}" font-size="52" font-weight="650"
+        letter-spacing="-1.3" fill="#F4EFE4">From scripted sim to learned RL skills</text>
+  <text x="92" y="304" font-family="{FONT_SANS}" font-size="23" font-weight="400"
+        fill="#B9CDBF">Hand-coding manipulation for soft mineral wool is brittle — so we align the sim and learn the skill.</text>
+
+  <!-- Pillar 1: Real-to-Sim Alignment -->
+  <rect x="92" y="356" width="528" height="206" rx="18" fill="#0F1A15" stroke="#36684C" stroke-width="2"/>
+  <text x="124" y="402" font-family="{FONT_MONO}" font-size="14" font-weight="600" letter-spacing="1.8" fill="#93D8A8">STEP 1 · REAL-TO-SIM ALIGNMENT</text>
+  <text x="124" y="446" font-family="{FONT_SANS}" font-size="28" font-weight="650" fill="#F4EFE4">Calibrated deformable rockwool</text>
+  <text x="124" y="488" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">Fitted MuJoCo 4 soft-body stiffness, friction,</text>
+  <text x="124" y="518" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">and +10 mm oversize to real bending tests.</text>
+
+  <!-- Pillar 2: Reinforcement Learning -->
+  <rect x="660" y="356" width="528" height="206" rx="18" fill="#0F1A15" stroke="#E0B25A" stroke-width="2"/>
+  <text x="692" y="402" font-family="{FONT_MONO}" font-size="14" font-weight="600" letter-spacing="1.8" fill="#E0B25A">STEP 2 · REINFORCEMENT LEARNING</text>
+  <text x="692" y="446" font-family="{FONT_SANS}" font-size="28" font-weight="650" fill="#F4EFE4">Closed-loop 50 Hz PPO policy</text>
+  <text x="692" y="488" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">Trained bimanual press primitives across</text>
+  <text x="692" y="518" font-family="{FONT_SANS}" font-size="19" fill="#B9CDBF">18,336 domain-randomized worlds.</text>
+</svg>
+"""
+    return render_svg(work, "ov_rl_bridge", doc, w, h)
+
+
 def build_overview(work, out_mp4, out_jpg):
     w, h, xf = 1280, 720, 0.40
     intro_png, outro_png = build_intro_and_outro(work, w, h)
     ov_chal = build_challenge_overlay(work, w, h)
+    rl_bridge_png = build_rl_bridge(work, w, h)
 
     ov_1a = render_svg(work, "ov_1a", wrap_svg(
         header_bar_svg(w, "01 · PERCEPTION", "Multi-sensor fusion dashboard", "Real G1 · 2× speed"), w, h
@@ -382,14 +418,14 @@ def build_overview(work, out_mp4, out_jpg):
         ), w, h
     ), w, h)
     ov_2_pill, _ = pill_svg(
-        w - 28, 22, "02 · Agentic harness (real fit + sim)", font_size=16,
+        w - 28, 22, "02 · Agentic harness (in sim)", font_size=16,
         dot_color="#E0B25A", bg="rgba(15,26,21,0.9)", fg="#F4EFE4",
         border="#3C5246", height=34, align_right=True,
     )
     ov_2 = render_svg(work, "ov_2", wrap_svg(ov_2_pill, w, h), w, h)
 
     ov_3a_body = (
-        header_bar_svg(w, "03 · DEFORMABLE SIM & RL", "Learning the press skill in calibrated MuJoCo 4", "Best Use of AI · PPO")
+        header_bar_svg(w, "03 · REAL-TO-SIM ALIGNMENT FOR RL", "Learning the press skill with Reinforcement Learning (PPO)", "Best Use of AI · MuJoCo 4")
         + f"""
         <rect x="0" y="630" width="{w}" height="90" fill="#16241E"/>
         <line x1="0" y1="630" x2="{w}" y2="630" stroke="#2D4338" stroke-width="1.5"/>
@@ -403,12 +439,15 @@ def build_overview(work, out_mp4, out_jpg):
     )
     ov_3a = render_svg(work, "ov_3a", wrap_svg(ov_3a_body, w, h), w, h)
 
-    p3b_l, _ = pill_svg(28, 24, "03 · Trained across 18,336 domain-randomized worlds", font_size=17, dot_color="#E0B25A", height=36)
-    p3b_r, _ = pill_svg(
-        w - 28, 24, "Sim · 50 Hz closed-loop PPO", font_size=15, dot_color=None,
-        bg="rgba(22,36,30,0.88)", fg="#D7E3DA", border="rgba(244,239,228,0.18)", height=34, align_right=True,
+    ov_3b_body = (
+        header_bar_svg(w, "03 · REAL-TO-SIM ALIGNMENT FOR RL", "Reinforcement learning across 18,336 randomized worlds", "PPO · 50 Hz closed-loop")
+        + f"""
+        <rect x="0" y="{h - 56}" width="{w}" height="56" fill="#16241E"/>
+        <line x1="0" y1="{h - 56}" x2="{w}" y2="{h - 56}" stroke="#2D4338" stroke-width="1.5"/>
+        <text x="{w/2}" y="{h - 22}" text-anchor="middle" font-family="{FONT_SANS}" font-size="17.5" font-weight="450" fill="#B9CDBF">Real-to-sim calibrated wool physics + domain randomization make RL skills robust to real-world variation.</text>
+        """
     )
-    ov_3b = render_svg(work, "ov_3b", wrap_svg(p3b_l + "\n" + p3b_r, w, h), w, h)
+    ov_3b = render_svg(work, "ov_3b", wrap_svg(ov_3b_body, w, h), w, h)
 
     ov_4a = render_svg(work, "ov_4a", wrap_svg(real_step_overlay(w, h, 'approach(target="near_edge")'), w, h), w, h)
     ov_4b = render_svg(work, "ov_4b", wrap_svg(real_step_overlay(w, h, 'grasp_slab(edge="near")'), w, h), w, h)
@@ -430,26 +469,31 @@ def build_overview(work, out_mp4, out_jpg):
         durs.append(dur_out)
 
     crop_real = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
-    # Frame the challenge hook cleanly between the 74 px top bar and 68 px bottom bar (578 px band)
     crop_chal = f"scale={w}:578:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:578:0:30,pad={w}:{h}:0:74:color=#16241E"
+    crop_fleet = f"scale={w}:590:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:590,pad={w}:{h}:0:74:color=#16241E"
 
     add_still("00_intro", intro_png, 3.2)
-    add_clip("00b_chal", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 4.2, crop_chal, ov_chal)
-    add_clip("01a_perc", os.path.join(MEDIA, "02_perception.mp4"), 0.0, 8.4, 4.0,
+    add_clip("00b_chal", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 4.0, crop_chal, ov_chal)
+    add_clip("01a_perc", os.path.join(MEDIA, "02_perception.mp4"), 0.0, 8.4, 3.8,
              f"scale=-2:626:flags=lanczos,pad={w}:{h}:(ow-iw)/2:84:color=#16241E", ov_1a)
-    add_clip("01b_loc", os.path.join(MEDIA, "03_localization.mp4"), 0.0, 8.5, 4.0,
+    add_clip("01b_loc", os.path.join(MEDIA, "03_localization.mp4"), 0.0, 8.5, 3.8,
              f"scale={w - 48}:-2:flags=lanczos,pad={w}:{h}:(ow-iw)/2:130:color=#16241E", ov_1b)
-    add_clip("01c_slab", os.path.join(MEDIA, "04_slab_perception.mp4"), 0.0, 3.0, 2.6,
+    add_clip("01c_slab", os.path.join(MEDIA, "04_slab_perception.mp4"), 0.0, 3.0, 2.5,
              f"scale=-2:570:flags=lanczos,pad={w}:{h}:(ow-iw)/2:92:color=#16241E", ov_1c)
-    add_clip("02_harness", os.path.join(MEDIA, "05_harness_sim.mp4"), 0.0, 29.5, 12.5,
+    # Harness trace in sim (0..27.7s) + clean unhurried hold of "Right tools -> fast decisions." (27.7..29.53s -> 2.6s)
+    add_clip("02a_harness", os.path.join(MEDIA, "05_harness_sim.mp4"), 0.0, 27.7, 14.0,
              f"scale={w}:{h}:flags=lanczos", ov_2)
-    add_clip("03a_rlprog", os.path.join(MEDIA, "06_rl_progression.mp4"), 0.0, 8.3, 5.5,
+    add_clip("02b_fastdec", os.path.join(MEDIA, "05_harness_sim.mp4"), 27.7, 1.83, 2.6,
+             f"scale={w}:{h}:flags=lanczos", None)
+    # Chapter 3: Real-to-Sim Alignment for Reinforcement Learning
+    add_still("03_bridge", rl_bridge_png, 3.0)
+    add_clip("03a_rlprog", os.path.join(MEDIA, "06_rl_progression.mp4"), 0.0, 8.3, 5.4,
              f"scale={w}:-2:flags=lanczos,pad={w}:{h}:0:80:color=#16241E", ov_3a)
     add_clip("03b_rlfleet", os.path.join(MEDIA, "08_rl_fleet.mp4"), 0.0, 7.5, 5.0,
-             f"scale={w}:{h}:flags=lanczos", ov_3b)
+             crop_fleet, ov_3b)
     add_clip("04a_app", os.path.join(REAL_CUTS, "1_approach.mp4"), 0.0, 5.0, 2.2, crop_real, ov_4a)
     add_clip("04b_grp", os.path.join(REAL_CUTS, "2_grasp.mp4"), 0.0, 4.7, 2.4, crop_real, ov_4b)
-    add_clip("04c_pul", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 3.8, crop_real, ov_4c)
+    add_clip("04c_pul", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 3.6, crop_real, ov_4c)
     add_clip("04d_prs", os.path.join(REAL_CUTS, "4_press.mp4"), 0.0, 3.2, 3.0, crop_real, ov_4d)
     add_still("05_outro", outro_png, 3.0)
 
@@ -499,7 +543,8 @@ def main():
         out_dir = "/tmp/ctrl_overview_preview"
         os.makedirs(out_dir, exist_ok=True)
         intro, outro = build_intro_and_outro(out_dir)
-        print("Preview slides:", intro, outro)
+        bridge = build_rl_bridge(out_dir)
+        print("Preview slides:", intro, bridge, outro)
         return
 
     with tempfile.TemporaryDirectory(prefix="ctrl_overview_") as work:
