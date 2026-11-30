@@ -419,7 +419,7 @@ def build_overview(work, out_mp4, out_jpg):
     ov_3a = render_svg(work, "ov_3a", wrap_svg(ov_3a_body, w, h), w, h)
 
     ov_3b_body = (
-        header_bar_svg(w, "03 · REAL-TO-SIM ALIGNMENT FOR RL", "Reinforcement learning across 18,336 randomized worlds", "PPO · 50 Hz closed-loop")
+        header_bar_svg(w, "03 · REAL-TO-SIM ALIGNMENT FOR RL", "Reinforcement learning across 10k+ randomized worlds", "PPO · 50 Hz closed-loop")
         + f"""
         <rect x="0" y="{h - 56}" width="{w}" height="56" fill="#16241E"/>
         <line x1="0" y1="{h - 56}" x2="{w}" y2="{h - 56}" stroke="#2D4338" stroke-width="1.5"/>
@@ -472,7 +472,6 @@ def build_overview(work, out_mp4, out_jpg):
     add_clip("04b_grp", os.path.join(REAL_CUTS, "2_grasp.mp4"), 0.0, 4.7, 2.4, crop_real, ov_4b)
     add_clip("04c_pul", os.path.join(REAL_CUTS, "3_pull.mp4"), 0.0, 6.0, 3.6, crop_real, ov_4c)
     add_clip("04d_prs", os.path.join(REAL_CUTS, "4_press.mp4"), 0.0, 3.2, 3.0, crop_real, ov_4d)
-    add_still("05_outro", outro_png, 3.0)
 
     concat_xfade(segs, durs, out_mp4, xf=xf, crf=24, maxrate="1600k")
     run([FFMPEG, "-y", "-loglevel", "error", "-i", intro_png, "-q:v", "2", out_jpg])
@@ -490,7 +489,7 @@ def build_montage(work, out_mp4, out_jpg):
         f'font-size="16" font-weight="500" fill="#B9CDBF">'
         f'Head camera tag detection &amp; fused top-down EKF pose around the timber tray</text>'
     )
-    p4, _ = pill_svg(22, 20, "Sim · PPO across 18,336 worlds", font_size=18, height=36)
+    p4, _ = pill_svg(22, 20, "Sim · PPO across 10k+ worlds", font_size=18, height=36)
 
     ov1 = render_svg(work, "hp_ov1", wrap_svg(p1, w, h), w, h)
     ov2 = render_svg(work, "hp_ov2", wrap_svg(p2, w, h), w, h)
